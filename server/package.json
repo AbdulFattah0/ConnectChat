@@ -10,8 +10,7 @@
     "watch": "node --watch server.js"
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "socket.io": "^4.8.3"
   }
-
-  
 }
