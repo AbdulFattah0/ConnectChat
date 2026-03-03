@@ -1,0 +1,17 @@
+{
+  "name": "p2-server",
+  "version": "1.0.0",
+  "description": "Project 2 - Server",
+  "license": "ISC",
+  "author": "Abdul Marouf",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "watch": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+
+  
+}
