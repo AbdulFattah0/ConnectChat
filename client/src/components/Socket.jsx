@@ -51,6 +51,10 @@ const Socket = () => {
 
             ws.on("a hello from the server", (data) => appendToLog(data));
 
+            ws.on("room update", (data) => appendToLog(data));
+
+             ws.on("a lab-10 broadcast", appendToLog);
+
             socket.current = ws;
             effectRan.current = true; // Flag to prevent connecting twice
         }
@@ -60,7 +64,8 @@ const Socket = () => {
     };
 
     const emitEvent = data => {
-        socket.current.emit("a custom event name", data);
+        // socket.current.emit("a custom event name", data);
+        socket.current.emit("broadcast to lab-10", data);
     }
 
     /* Component Life Cycle */

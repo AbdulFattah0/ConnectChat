@@ -40,9 +40,20 @@ io.on("connect", newClientSocket => {
     console.log(`New connection established (id: ${newClientSocket.id})`);
 
     // Hook-up the "our custom event" listener
-    newClientSocket.on("a custom event name", dataSentWithClientEmit => {
-        console.log("A client has emitted an event with data =", dataSentWithClientEmit);
-        newClientSocket.emit("a hello from the server", `hello ${newClientSocket.id}!`);
+   // newClientSocket.on("a custom event name", dataSentWithClientEmit => {
+       // console.log("A client has emitted an event with data =", dataSentWithClientEmit);
+        //newClientSocket.emit("a hello from the server", `hello ${newClientSocket.id}!`);
+   //});
+
+
+    // Add new socket to the room
+    newClientSocket.join("lab-10");
+
+    // Hook-up the "broadcast to lab-10" listener
+    newClientSocket.on("broadcast to lab-10", dataSentWithClientEmit => {
+        newClientSocket.to("lab-10").emit("a lab-10 broadcast", `${newClientSocket.id} sent ${dataSentWithClientEmit}`);
+		// io.to("lab-10") would emit to everyone in the room, including the socket that sent the message
+      	// socket.to(room) emits to everyone in the room, but excludes the socket who sent the message
     });
 });
 
