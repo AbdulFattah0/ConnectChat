@@ -7,25 +7,31 @@ import {
     TextField,
     Button
 } from "@mui/material";
+
 import io from "socket.io-client";
 
 const Socket = () => {
 
-    /* Text Field */
+    /* Chat Log */
 
-    const [text, setText] = useState("");
-
-    /* Logging */
-
-    const [log, setLog] = useState([]);
+    const [chatLog, setChatLog] = useState([]);
 
     // https://react.dev/reference/react/useState#setstate
     // If you pass a function as nextState, it will be treated as an updater function
     // It should take the pending state as its only argument and return the next state
-    const appendToLog = newLine => setLog(currentLog => [...currentLog, newLine]);
-    const renderLog = () => log.map((line, index) => <div key={index}>
+    const appendToChatLog = newLine => setChatLog(currentLog => [...currentLog, newLine]);
+    const renderChatLog = () => chatLog.map((line, index) => <div key={index}>
         <Typography variant="h6">{line}</Typography>
     </div>);
+
+    /* Log In */
+
+    // (1) State for room joining data
+    const [userName, setUserName] = useState("");
+    const [roomToJoin, setRoomToJoin] = useState("");
+    /* Room */
+
+    const [roomName, setRoomName] = useState("");
 
     /* WebSocket */
 
@@ -38,22 +44,28 @@ const Socket = () => {
         if (effectRan.current) return; // Don't run twice with Strict Mode
 
         try {
-            appendToLog("Trying to connect...");
-
-            // TODO: Will have to be dynamic for AWS deployment
-            const ws = io.connect("localhost:9000", {
+            // Only use localhost:9000 if the app is being hosted on port 5173 (i.e. Vite)
+            const wsServerAddress = window.location.hostname == "localhost" ? "localhost:9000" : "/";
+            const ws = io.connect(wsServerAddress, {
                 forceNew: true,
                 transports: ["websocket"],
             });
 
-            ws.on("connect", () => appendToLog("Client connected"));
-            ws.on("disconnect", () => appendToLog("Client disconnected"));
+            // (2) Listeners for chat room joining and log updates
+            //ws.on("connect", () => appendToChatLog("Client connected"));
+            //ws.on("disconnect", () => appendToChatLog("Client disconnected"));
 
-            ws.on("a hello from the server", (data) => appendToLog(data));
+             // server tells THIS client it successfully joined
+            ws.on("joined", (joinedRoomName) => {
+            setRoomName(joinedRoomName);
+            //appendToChatLog(`You joined room: ${joinedRoomName}`);
+            });
 
-            ws.on("room update", (data) => appendToLog(data));
+            // server broadcasts messages to the room
+            ws.on("room broadcast", (message) => {
+            appendToChatLog(message);
+            });
 
-             ws.on("a lab-10 broadcast", appendToLog);
 
             socket.current = ws;
             effectRan.current = true; // Flag to prevent connecting twice
@@ -63,10 +75,16 @@ const Socket = () => {
         }
     };
 
-    const emitEvent = data => {
-        // socket.current.emit("a custom event name", data);
-        socket.current.emit("broadcast to lab-10", data);
-    }
+    const joinRoom = () => {
+        // (3) Emit join request to the server
+        if (!socket.current) return;
+
+        socket.current.emit("join", {
+        roomName: roomToJoin.trim(),
+        userName: userName.trim(),
+        });
+    };
+    
 
     /* Component Life Cycle */
 
@@ -74,25 +92,46 @@ const Socket = () => {
         connectToServer();
     }, []);
 
-    /* Component Rendering */
+    /* Component Rendering - These will become their own components */
 
-    return (<>
-        <Paper elevation={4} sx={{ mt: "0.5em" }}>
+    const renderLogInWindow = () => {
+    const canJoin = userName.trim() && roomToJoin.trim();
+
+    return (
+        <Paper elevation={4} sx={{ mt: "1em" }}>
             <CardContent>
-                <CardHeader title="Emit Event From Client" />
-                <TextField fullWidth label="Event Data" value={text} onChange={e => setText(e.target.value)} />
-                <Button fullWidth variant="contained" sx={{ mt: "1em" }} onClick={() => emitEvent(text)}>
-                    Emit Event
+                <CardHeader title="Join Chat Room" />
+                <TextField fullWidth label="User Name"
+                    sx={{ mb: "1em" }}
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                />
+                <TextField fullWidth label="Room Name"
+                    sx={{ mb: "1em" }}
+                    value={roomToJoin}
+                    onChange={(e) => setRoomToJoin(e.target.value)}
+                />
+
+                <Button fullWidth variant="contained" disabled={!canJoin} onClick={joinRoom}>
+                    Join Room
                 </Button>
             </CardContent>
         </Paper>
-        <Paper elevation={4} sx={{ mt: "0.5em" }}>
-            <CardHeader title="Log" />
+    );
+};
+
+    const renderChatWindow = () => (
+        <Paper elevation={4} sx={{ mt: "1em" }}>
+            <CardHeader title={roomName} />
             <CardContent>
-                {renderLog()}
+                {renderChatLog()}
             </CardContent>
         </Paper>
-    </>);
+    );
+
+    /* App Rendering */
+
+    return roomName ? renderChatWindow() : renderLogInWindow();
 };
 
 export default Socket;

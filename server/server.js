@@ -36,24 +36,28 @@ const httpServer = http.createServer(app);
 const io = new Server(httpServer);
 
 // Socket event handling
-io.on("connect", newClientSocket => {
-    console.log(`New connection established (id: ${newClientSocket.id})`);
+io.on("connect", socket => {
+    console.log("New connection", socket.id);
 
-    // Hook-up the "our custom event" listener
-   // newClientSocket.on("a custom event name", dataSentWithClientEmit => {
-       // console.log("A client has emitted an event with data =", dataSentWithClientEmit);
-        //newClientSocket.emit("a hello from the server", `hello ${newClientSocket.id}!`);
-   //});
+    // Client will have to emit "join" with joinInfo
+    socket.on("join", joinInfo => {
+        console.log(joinInfo);
+        // The client has to be sending joinInfo in this format
+        const { roomName, userName } = joinInfo;
 
+        // Using socket.data to keep track of the new client identifier: userName
+        socket.data.userName = userName; // keep track of unique user identifier
 
-    // Add new socket to the room
-    newClientSocket.join("lab-10");
+        // Add the socket to the roomName room
+        socket.join(roomName);
 
-    // Hook-up the "broadcast to lab-10" listener
-    newClientSocket.on("broadcast to lab-10", dataSentWithClientEmit => {
-        newClientSocket.to("lab-10").emit("a lab-10 broadcast", `${newClientSocket.id} sent ${dataSentWithClientEmit}`);
-		// io.to("lab-10") would emit to everyone in the room, including the socket that sent the message
-      	// socket.to(room) emits to everyone in the room, but excludes the socket who sent the message
+        // socket.id is a "connection id" and works as a "single socket room" for direct messages
+      	// socket.emit("joined", roomName); // equivalent call
+        io.to(socket.id).emit("joined", roomName);
+
+        // Add your own event emit here
+      	// So that clients on the room can be notified that a new user as joined
+         io.to(roomName).emit("room broadcast", `${userName} has joined ${roomName}`);
     });
 });
 
