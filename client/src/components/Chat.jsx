@@ -22,7 +22,9 @@ const Chat = (props) => {
     return chat.map((message, index) => (
       <div key={index}>
         <Typography ref={lastMessageRef} variant="h6">
-          {message.text}
+          {message.sender
+            ? `[${message.sender}] ${message.text}`
+            : `${message.text}`}
         </Typography>
       </div>
     ));

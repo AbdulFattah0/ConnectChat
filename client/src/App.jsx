@@ -37,6 +37,13 @@ function App() {
     joinInfo.userName && joinInfo.roomName && !joinInfo.error;
   const joinRoom = (joinData) => socket.current.emit("join", joinData);
 
+  /* Chat */
+
+  const [chatLog, setChatLog] = useState([]);
+  const sendMessage = (text) => {
+    socket.current.send(text);
+  };
+
   /* WebSocket */
 
   // https://react.dev/reference/react/useRef
@@ -55,7 +62,7 @@ function App() {
 
       // Handle join
       ws.on("join-response", setJoinInfo);
-
+      ws.on("chat update", setChatLog);
       socket.current = ws;
       effectRan.current = true; // Flag to prevent connecting twice
     } catch (e) {
@@ -71,9 +78,9 @@ function App() {
 
   return (
     <ThemeProvider theme={theme}>
-      <Header title="App Name - Your Name" />
+      <Header title="Chattrix - AbdulMarouf" />
       {hasJoined() ? (
-        <Chat {...joinInfo} sendMessage={() => {}} />
+        <Chat {...joinInfo} sendMessage={sendMessage} chatLog={chatLog} />
       ) : (
         <Login joinRoom={joinRoom} error={joinInfo.error} />
       )}

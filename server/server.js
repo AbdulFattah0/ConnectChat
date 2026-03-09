@@ -48,8 +48,19 @@ io.on("connect", (socket) => {
     if (data.isUserNameAvailable(userName)) {
       socket.data = joinInfo;
       socket.join(roomName);
-      socket.on("disconnect", () => data.unregisterUser(userName));
-      data.registerUser(userName);
+      socket.on("message", (text) => {
+        const { roomName, userName } = socket.data;
+        const messageInfo = { sender: userName, text };
+        console.log(roomName, messageInfo);
+        data.addMessage(roomName, messageInfo);
+        io.to(roomName).emit("chat update", data.roomLog(roomName));
+      });
+
+      data.addMessage(roomName, {
+        sender: "",
+        text: `${userName} has joined room ${roomName}`,
+      });
+      io.to(roomName).emit("chat update", data.roomLog(roomName));
     } else {
       joinInfo.error = `The name ${userName} is already taken`;
     }

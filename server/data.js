@@ -18,4 +18,20 @@ const isUserNameAvailable = (userName) => {
   return !isUserNameTaken(userName);
 };
 
-export { registerUser, unregisterUser, isUserNameTaken, isUserNameAvailable };
+let roomLogs = {};
+const roomLog = (room) => roomLogs[room];
+const addMessage = (room, messageInfo) => {
+  if (!roomLogs[room]) {
+    roomLogs[room] = [];
+  }
+  roomLogs[room].push(messageInfo);
+};
+
+export {
+  registerUser,
+  unregisterUser,
+  isUserNameTaken,
+  isUserNameAvailable,
+  roomLog,
+  addMessage,
+};
