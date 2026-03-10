@@ -39,6 +39,14 @@ const io = new Server(httpServer);
 io.on("connect", (socket) => {
   console.log("New connection", socket.id);
 
+  socket.on("disconnect", () => {
+    const { userName } = socket.data;
+    if (userName) {
+      data.unregisterUser(userName);
+      console.log(`User disconnected: ${userName}`);
+    }
+  });
+
   // Client will have to emit "join" with joinInfo
   socket.on("join", (joinInfo) => {
     console.log(joinInfo);
@@ -46,6 +54,7 @@ io.on("connect", (socket) => {
     const { roomName, userName } = joinInfo;
 
     if (data.isUserNameAvailable(userName)) {
+      data.registerUser(userName);
       socket.data = joinInfo;
       socket.join(roomName);
       socket.on("message", (text) => {

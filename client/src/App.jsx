@@ -11,7 +11,7 @@ import "./App.css";
 const theme = createTheme({
   palette: {
     primary: {
-      main: "#2e7d32",
+      main: "#0f3460",
     },
   },
 });
@@ -55,7 +55,6 @@ function App() {
     if (effectRan.current) return; // Don't run twice with Strict Mode
 
     try {
-      // Only use localhost:9000 if the app is being hosted on port 5173 (i.e. Vite)
       const wsServerAddress =
         window.location.port == 5173 ? "localhost:9000" : "/";
       const ws = io.connect(wsServerAddress, { transports: ["websocket"] });

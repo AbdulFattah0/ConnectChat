@@ -21,6 +21,11 @@ const Chat = (props) => {
     const chat = props.chatLog ?? [];
     return chat.map((message, index) => (
       <div key={index}>
+        {message.timestamp && (
+          <Typography variant="caption" color="text.secondary">
+            {new Date(message.timestamp).toLocaleString()}
+          </Typography>
+        )}
         <Typography ref={lastMessageRef} variant="h6">
           {message.sender
             ? `[${message.sender}] ${message.text}`

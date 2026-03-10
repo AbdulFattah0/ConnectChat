@@ -8,6 +8,8 @@ import {
   Alert,
 } from "@mui/material";
 
+import logo from "../assets/logo.svg";
+
 const Login = (props) => {
   const [roomName, setRoomName] = useState("");
   const [userName, setUserName] = useState("");
@@ -15,6 +17,7 @@ const Login = (props) => {
   return (
     <Paper elevation={4} sx={{ mt: "0.5em" }}>
       <CardContent>
+        <img src={logo} alt="App Logo" width={100} height={100} />
         <CardHeader title="Join a Room" />
         <TextField
           fullWidth

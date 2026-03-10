@@ -24,7 +24,7 @@ const addMessage = (room, messageInfo) => {
   if (!roomLogs[room]) {
     roomLogs[room] = [];
   }
-  roomLogs[room].push(messageInfo);
+  roomLogs[room].push({ ...messageInfo, timestamp: Date.now() });
 };
 
 export {
