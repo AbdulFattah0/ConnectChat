@@ -2,6 +2,7 @@ import express from "express";
 import http from "http";
 import { Server } from "socket.io";
 import * as data from "./data.js";
+import * as colors from "./colors.js";
 // Reads PORT from the OS, the --env-file flag, or defaults to 9000
 const PORT = process.env.PORT || 9000;
 
@@ -40,26 +41,36 @@ io.on("connect", (socket) => {
   console.log("New connection", socket.id);
 
   socket.on("disconnect", () => {
-    const { userName } = socket.data;
+    const { userName, color } = socket.data;
+
     if (userName) {
       data.unregisterUser(userName);
       console.log(`User disconnected: ${userName}`);
     }
+
+    if (color) {
+      colors.releaseColor(color);
+    }
   });
 
-  // Client will have to emit "join" with joinInfo
   socket.on("join", (joinInfo) => {
     console.log(joinInfo);
-    // The client has to be sending joinInfo in this format
+
     const { roomName, userName } = joinInfo;
 
     if (data.isUserNameAvailable(userName)) {
-      data.registerUser(userName);
-      socket.data = joinInfo;
+      socket.data = {
+        ...joinInfo,
+        color: colors.getRandomColor(),
+      };
+
       socket.join(roomName);
+      data.registerUser(userName);
+
       socket.on("message", (text) => {
-        const { roomName, userName } = socket.data;
-        const messageInfo = { sender: userName, text };
+        const { roomName, userName, color } = socket.data;
+        const messageInfo = { sender: userName, text, color };
+
         console.log(roomName, messageInfo);
         data.addMessage(roomName, messageInfo);
         io.to(roomName).emit("chat update", data.roomLog(roomName));
@@ -69,31 +80,19 @@ io.on("connect", (socket) => {
         sender: "",
         text: `${userName} has joined room ${roomName}`,
       });
+
       io.to(roomName).emit("chat update", data.roomLog(roomName));
+      socket.emit("join-response", joinInfo);
+      io.to(socket.id).emit("joined", roomName);
+      io.to(roomName).emit(
+        "room broadcast",
+        `${userName} has joined ${roomName}`,
+      );
     } else {
       joinInfo.error = `The name ${userName} is already taken`;
+      socket.emit("join-response", joinInfo);
     }
-
-    socket.emit("join-response", joinInfo);
-
-    // Using socket.data to keep track of the new client identifier: userName
-    socket.data.userName = userName; // keep track of unique user identifier
-
-    // Add the socket to the roomName room
-    socket.join(roomName);
-
-    // socket.id is a "connection id" and works as a "single socket room" for direct messages
-    // socket.emit("joined", roomName); // equivalent call
-    io.to(socket.id).emit("joined", roomName);
-
-    // Add your own event emit here
-    // So that clients on the room can be notified that a new user as joined
-    io.to(roomName).emit(
-      "room broadcast",
-      `${userName} has joined ${roomName}`,
-    );
   });
 });
-
 // Start the server listening on PORT, then call the callback (second argument)
 httpServer.listen(PORT, () => console.log(`Listening on port ${PORT}`));
