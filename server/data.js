@@ -18,13 +18,92 @@ const isUserNameAvailable = (userName) => {
   return !isUserNameTaken(userName);
 };
 
-let roomLogs = {};
-const roomLog = (room) => roomLogs[room];
-const addMessage = (room, messageInfo) => {
-  if (!roomLogs[room]) {
-    roomLogs[room] = [];
+/* Room Users */
+
+let roomUsersMap = {};
+
+const addUserToRoom = (roomName, userInfo) => {
+  if (!roomUsersMap[roomName]) {
+    roomUsersMap[roomName] = [];
   }
-  roomLogs[room].push({ ...messageInfo, timestamp: Date.now() });
+
+  roomUsersMap[roomName].push(userInfo);
+};
+
+const removeUserFromRoom = (roomName, userName) => {
+  if (!roomUsersMap[roomName]) return;
+
+  roomUsersMap[roomName] = roomUsersMap[roomName].filter(
+    (user) => user.userName !== userName,
+  );
+};
+
+const roomUsers = (roomName) => {
+  return roomUsersMap[roomName] ?? [];
+};
+
+class Room {
+  /* Static Interface */
+
+  static #rooms = {};
+
+  static get(roomName) {
+    if (!Room.#rooms[roomName]) {
+      Room.#rooms[roomName] = new Room(roomName);
+    }
+    return this.#rooms[roomName];
+  }
+
+  /* Instance Methods */
+
+  #typingUsers = new Set();
+  #name = "";
+  #log = [];
+
+  constructor(name) {
+    this.#name = name;
+  }
+
+  get name() {
+    return this.#name;
+  }
+
+  get log() {
+    return this.#log;
+  }
+
+  get typingUsers() {
+    return this.#typingUsers;
+  }
+
+  addMessage(messageInfo) {
+    messageInfo.timestamp = Date.now();
+    this.#log.push(messageInfo);
+  }
+
+  updateTypingStatus(userName, isTyping) {
+    if (isTyping) {
+      this.#typingUsers.add(userName);
+    } else {
+      this.#typingUsers.delete(userName);
+    }
+  }
+}
+
+const roomLog = (roomName) => {
+  return Room.get(roomName).log;
+};
+
+const addMessage = (roomName, messageInfo) => {
+  Room.get(roomName).addMessage(messageInfo);
+};
+
+const updateTypingStatus = (roomName, userName, isTyping) => {
+  Room.get(roomName).updateTypingStatus(userName, isTyping);
+};
+
+const getTypingUsers = (roomName) => {
+  return Array.from(Room.get(roomName).typingUsers);
 };
 
 export {
@@ -34,4 +113,9 @@ export {
   isUserNameAvailable,
   roomLog,
   addMessage,
+  addUserToRoom,
+  removeUserFromRoom,
+  roomUsers,
+  updateTypingStatus,
+  getTypingUsers,
 };
