@@ -81,6 +81,38 @@ class Room {
     this.#log.push(messageInfo);
   }
 
+  editLastMessage(userName, newText) {
+    for (let i = this.#log.length - 1; i >= 0; i--) {
+      const message = this.#log[i];
+
+      if (
+        message.sender == userName &&
+        message.sender != "" &&
+        !message.deletedAt
+      ) {
+        message.text = newText;
+        message.editedAt = Date.now();
+        return;
+      }
+    }
+  }
+
+  deleteLastMessage(userName) {
+    for (let i = this.#log.length - 1; i >= 0; i--) {
+      const message = this.#log[i];
+
+      if (
+        message.sender == userName &&
+        message.sender != "" &&
+        !message.deletedAt
+      ) {
+        message.text = "";
+        message.deletedAt = Date.now();
+        return;
+      }
+    }
+  }
+
   updateTypingStatus(userName, isTyping) {
     if (isTyping) {
       this.#typingUsers.add(userName);
@@ -106,6 +138,14 @@ const getTypingUsers = (roomName) => {
   return Array.from(Room.get(roomName).typingUsers);
 };
 
+const editLastMessage = (roomName, userName, newText) => {
+  Room.get(roomName).editLastMessage(userName, newText);
+};
+
+const deleteLastMessage = (roomName, userName) => {
+  Room.get(roomName).deleteLastMessage(userName);
+};
+
 export {
   registerUser,
   unregisterUser,
@@ -118,4 +158,6 @@ export {
   roomUsers,
   updateTypingStatus,
   getTypingUsers,
+  editLastMessage,
+  deleteLastMessage,
 };

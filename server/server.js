@@ -79,6 +79,20 @@ io.on("connect", (socket) => {
         io.to(roomName).emit("chat update", data.roomLog(roomName));
       });
 
+      socket.on("edit", (editInfo) => {
+        const { roomName, userName, text } = editInfo;
+
+        data.editLastMessage(roomName, userName, text);
+        io.to(roomName).emit("chat update", data.roomLog(roomName));
+      });
+
+      socket.on("delete", (deleteInfo) => {
+        const { roomName, userName } = deleteInfo;
+
+        data.deleteLastMessage(roomName, userName);
+        io.to(roomName).emit("chat update", data.roomLog(roomName));
+      });
+
       socket.on("disconnect", () => {
         const { roomName, userName, color } = socket.data;
 
@@ -117,7 +131,7 @@ io.on("connect", (socket) => {
 
       socket.emit("join-response", joinInfo);
       socket.emit("typing", data.getTypingUsers(roomName));
-      io.to(socket.id).emit("joined", roomName);
+      socket.emit("joined", roomName);
       io.to(roomName).emit(
         "room broadcast",
         `${userName} has joined ${roomName}`,

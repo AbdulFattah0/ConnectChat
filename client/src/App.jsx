@@ -47,6 +47,14 @@ function App() {
     socket.current?.send(text);
   };
 
+  const editMessage = (editInfo) => {
+    socket.current?.emit("edit", editInfo);
+  };
+
+  const deleteMessage = (deleteInfo) => {
+    socket.current?.emit("delete", deleteInfo);
+  };
+
   const leaveRoom = () => {
     socket.current?.disconnect();
 
@@ -57,6 +65,7 @@ function App() {
     });
 
     setChatLog([]);
+    setTypingUsers([]);
     setRoomInfo({
       roomName: "",
       users: [],
@@ -107,9 +116,12 @@ function App() {
       {hasJoined() ? (
         <Chat
           {...joinInfo}
+          roomInfo={roomInfo}
           chatUsers={roomInfo.users}
           chatLog={chatLog}
           sendMessage={sendMessage}
+          editMessage={editMessage}
+          deleteMessage={deleteMessage}
           notifyTyping={notifyTyping}
           leaveRoom={leaveRoom}
           typingUsers={typingUsers}

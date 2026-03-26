@@ -73,12 +73,36 @@ const Chat = (props) => {
   const [messageText, setMessageText] = useState("");
   const handleSendMessage = () => {
     if (!messageText) return;
-    props.sendMessage(messageText);
+
+    if (messageText.startsWith("/edit ")) {
+      const editedText = messageText.substring(6);
+
+      props.editMessage &&
+        props.editMessage({
+          roomName: props.roomName,
+          userName: props.userName,
+          text: editedText,
+        });
+    } else if (messageText === "/del") {
+      props.deleteMessage &&
+        props.deleteMessage({
+          roomName: props.roomName,
+          userName: props.userName,
+        });
+    } else {
+      props.sendMessage(messageText);
+    }
+
     setMessageText("");
 
     const { userName, roomName } = props;
+
     props.notifyTyping &&
-      props.notifyTyping({ roomName, userName, isTyping: false });
+      props.notifyTyping({
+        roomName,
+        userName,
+        isTyping: false,
+      });
   };
 
   const handleMessageTextChange = (e) => {
@@ -156,6 +180,16 @@ const Chat = (props) => {
     const yourOwnMessage = message.sender == props.userName;
     const messageClassName = yourOwnMessage ? "user-message" : "message";
 
+    /* Status label */
+
+    let statusText = "";
+
+    if (message.deletedAt) {
+      statusText = "(deleted)";
+    } else if (message.editedAt) {
+      statusText = "(edited)";
+    }
+
     return (
       <div key={index} ref={lastMessageRef} className={messageClassName}>
         <div className="message-bubble" style={{ borderColor: message.color }}>
@@ -167,12 +201,19 @@ const Chat = (props) => {
             <strong>{message.sender}</strong>
           </Typography>
 
-          <Typography variant="h6" className="message-text">
-            {message.text}
-          </Typography>
+          {/* Hide text if deleted */}
+
+          {!message.deletedAt && (
+            <Typography variant="h6" className="message-text">
+              {message.text}
+            </Typography>
+          )}
 
           <Typography variant="body2" sx={{ textAlign: "right" }}>
-            <i>{messageTimestamp}</i>
+            <i>
+              {statusText && `${statusText} `}
+              {messageTimestamp}
+            </i>
           </Typography>
         </div>
       </div>
