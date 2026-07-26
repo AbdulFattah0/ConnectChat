@@ -126,8 +126,6 @@ const getRandomColor = () => {
   return colorPicked ?? "#000";
 };
 
-// Rest of the colors.js file...
-
 const releaseColor = (color) => usedColors.delete(color);
 
 export { getRandomColor, releaseColor };
